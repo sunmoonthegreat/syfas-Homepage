@@ -36,7 +36,9 @@ def dot(date):
 def card(item, feed, on_page):
     anchor = f'{feed["anchor"]}-{item["no"]}'
     title = e(item["title"])
-    if not on_page:
+    if item.get("page"):
+        title = f'<a href="{e(item["page"])}">{title}</a>'
+    elif not on_page:
         title = f'<a href="{feed["page"]}#{anchor}">{title}</a>'
     facts = ""
     rows = []
@@ -48,10 +50,13 @@ def card(item, feed, on_page):
         facts = '\n            <dl class="news-facts">' + "".join(
             f'<div><dt>{k}</dt><dd>{e(v)}</dd></div>' for k, v in rows) + "</dl>"
     id_attr = f' id="{anchor}"' if on_page else ""
+    more = ""
+    if item.get("page"):
+        more = f'\n            <a class="news-detail" href="{e(item["page"])}">해설 전문 보기 →</a>'
     return f'''          <article class="news-item"{id_attr}>
             <div class="news-meta"><span class="news-no">No.{item["no"]}</span><span class="news-cat">{e(item["category"])}</span><time datetime="{e(item["date"])}">{dot(e(item["date"]))}</time></div>
             <h3>{title}</h3>
-            <p>{e(item["summary"])}</p>{facts}
+            <p>{e(item["summary"])}</p>{facts}{more}
             <a class="news-source" href="{e(item["url"])}" target="_blank" rel="noopener">출처: {e(item["source"])} →</a>
           </article>'''
 

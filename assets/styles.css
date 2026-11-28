@@ -183,6 +183,8 @@ img { max-width: 100%; }
 .news-item h3 { margin: 12px 0 8px; font-size: 18px; color: var(--navy); line-height: 1.45; }
 .news-item p { margin: 0 0 14px; color: #39445a; font-size: 15px; flex: 1; }
 .news-source { font-size: 13px; color: var(--sky); text-decoration: none; }
+.news-detail { font-size: 14px; font-weight: 700; color: var(--navy); text-decoration: none; margin-bottom: 8px; }
+.news-detail:hover { color: var(--sky); }
 .news-note { margin: 24px 0 0; font-size: 13px; color: var(--muted); }
 .news-note a { color: var(--sky); }
 .page-title { font-family: var(--serif); font-size: clamp(28px, 4vw, 40px); color: var(--navy); margin: 0 0 16px; }
