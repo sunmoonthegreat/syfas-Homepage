@@ -2,7 +2,7 @@
 
 - 세무뉴스: data/news.json → index.html(NEWS), news.html(NEWS, NEWS-LIST)
 - 정부지원금: data/support.json → index.html(SUPPORT), support.html(SUPPORT, SUPPORT-LIST)
-- 미술품 소식: data/art.json → index.html(ART), art.html(ART, ART-LIST)
+- 미술품 소식: data/art.json → art.html(ART, ART-LIST)  (홈 화면 칸은 2026-11-29 삭제)
 - 미술품 전시 이야기(월 1회): data/exhibitions.json → art-exhibitions.html(EXHIBIT, EXHIBIT-LIST)
 - 미술품 거래 · 낙찰 정보(월 1회): data/auctions.json → art-market.html(MARKET, MARKET-LIST)
 
@@ -21,7 +21,7 @@ e = html.escape
 FEEDS = [
     {"data": "data/news.json", "marker": "NEWS", "page": "news.html", "anchor": "news", "home": 6},
     {"data": "data/support.json", "marker": "SUPPORT", "page": "support.html", "anchor": "support", "home": 4},
-    {"data": "data/art.json", "marker": "ART", "page": "art.html", "anchor": "art", "home": 3},
+    {"data": "data/art.json", "marker": "ART", "page": "art.html", "anchor": "art", "home": 0},
     {"data": "data/exhibitions.json", "marker": "EXHIBIT", "page": "art-exhibitions.html", "anchor": "exhibit", "home": 0,
      "facts": [("장소", "venue"), ("기간", "period")], "extra": "period"},
     {"data": "data/auctions.json", "marker": "MARKET", "page": "art-market.html", "anchor": "market", "home": 0,
