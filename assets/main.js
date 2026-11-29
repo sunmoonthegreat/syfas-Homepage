@@ -168,4 +168,45 @@
       io.observe(el);
     });
   }
+  // 04 미술관 산책 영상: 분류 버튼, 누르면 유튜브 공식 플레이어(youtube-nocookie)로 재생
+  var vgrid = document.querySelector('.video-grid');
+  if (vgrid) {
+    var vbtns = document.querySelectorAll('.video-filter button');
+    vbtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-filter');
+        vbtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+        vgrid.querySelectorAll('.video-card').forEach(function (c) {
+          c.hidden = !!f && c.getAttribute('data-cat') !== f;
+        });
+      });
+    });
+    var modal = document.querySelector('.video-modal');
+    var frame = modal && modal.querySelector('.video-modal-frame');
+    var closeModal = function () { if (modal.open) modal.close(); };
+    vgrid.addEventListener('click', function (ev) {
+      var t = ev.target.closest('.video-thumb');
+      if (!t) return;
+      var id = t.getAttribute('data-video');
+      if (!modal || typeof modal.showModal !== 'function') {
+        window.open('https://www.youtube.com/watch?v=' + id, '_blank', 'noopener');
+        return;
+      }
+      var ifr = document.createElement('iframe');
+      ifr.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+      ifr.title = t.getAttribute('aria-label') || 'YouTube 영상';
+      ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      ifr.referrerPolicy = 'strict-origin-when-cross-origin';
+      ifr.allowFullscreen = true;
+      frame.innerHTML = '';
+      frame.appendChild(ifr);
+      modal.classList.toggle('short', t.getAttribute('data-format') === 'short');
+      modal.showModal();
+    });
+    if (modal) {
+      modal.querySelector('.video-modal-close').addEventListener('click', closeModal);
+      modal.addEventListener('click', function (ev) { if (ev.target === modal) closeModal(); });
+      modal.addEventListener('close', function () { frame.innerHTML = ''; });
+    }
+  }
 })();
