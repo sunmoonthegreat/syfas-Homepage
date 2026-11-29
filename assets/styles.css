@@ -444,3 +444,9 @@ img { max-width: 100%; }
 .nl-figure { margin: 24px 0 28px; }
 .nl-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--tint); }
 .nl-figure figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); text-align: center; }
+/* 목록 카드의 ♥ 수 · 조회수 */
+.card-stats { font-size: 13px; color: var(--muted); font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-stats .card-heart { color: #e0607e; }
+.news-meta .card-stats { margin-left: auto; }
+.story-card-meta .card-stats { display: block; margin-top: 6px; }
+.news-meta { flex-wrap: wrap; row-gap: 4px; }

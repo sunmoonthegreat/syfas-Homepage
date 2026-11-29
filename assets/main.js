@@ -28,16 +28,18 @@
   var option = topic && document.querySelector('.contact-form option[data-topic="' + topic + '"]');
   if (option) option.selected = true;
 
-  // ♥ 좋아요 · 조회수: 뉴스레터(inherit-newsletter-N) · 작가 이야기(art-story-N) 글에 자동으로 붙습니다.
+  // ♥ 좋아요 · 조회수: 뉴스레터(inherit-newsletter-N) · 작가 이야기(art-story-N) · 전시 이야기(art-exhibit-story-N) 글에 자동으로 붙습니다.
+  // 목록 페이지의 카드에도 ♥ 수 · 조회수가 자동으로 표시됩니다.
   // 숫자는 Supabase(supabase/likes.sql)에 저장됩니다.
   // 좋아요는 같은 브라우저에서 한 번만(다시 누르면 취소), 조회수는 같은 브라우저에서 하루 한 번만 올라갑니다.
   var LIKES = {
     url: 'https://qtmonyvtbxtmowkypqro.supabase.co',
     key: 'sb_publishable_s4oGHYXgTsreeAzo_o5klA_vnu4TLE9'  // 공개용 키(publishable). 비밀 키(secret / service_role)는 절대 넣지 마세요.
   };
+  var SLUG_RE = /^(art-story|art-exhibit-story|inherit-newsletter)-\d{1,3}$/;
   var article = document.querySelector('article.story');
   var slug = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
-  if (article && /^(art-story|inherit-newsletter)-\d{1,3}$/.test(slug)) {
+  if (article && SLUG_RE.test(slug)) {
     var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     var set = function (k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
     var store = 'syfas-like:' + slug;
@@ -115,6 +117,38 @@
           .then(function (rows) { apply(rows[0]); })
           .catch(function () {});
       }
+    }
+  }
+
+  // 목록 카드(작가 이야기 · 뉴스레터 · 전시 이야기)에 ♥ 수 · 조회수 표시
+  if (LIKES.url && LIKES.key && !article) {
+    var cards = {};
+    document.querySelectorAll('a.story-card[href], .news-item a.news-detail[href]').forEach(function (a) {
+      var s = (a.getAttribute('href') || '').split(/[?#]/)[0].replace(/\.html$/, '');
+      if (!SLUG_RE.test(s)) return;
+      var card = a.classList.contains('story-card') ? a : a.closest('.news-item');
+      var meta = card && card.querySelector(card === a ? '.story-card-meta' : '.news-meta');
+      if (meta) (cards[s] = cards[s] || []).push(meta);
+    });
+    var slugs = Object.keys(cards);
+    if (slugs.length) {
+      var h = { apikey: LIKES.key };
+      if (!/^sb_/.test(LIKES.key)) h.Authorization = 'Bearer ' + LIKES.key;
+      fetch(LIKES.url.replace(/\/$/, '') + '/rest/v1/post_stats?select=slug,views,likes&slug=in.(' + slugs.map(encodeURIComponent).join(',') + ')', { headers: h })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (rows) {
+          rows.forEach(function (row) {
+            (cards[row.slug] || []).forEach(function (meta) {
+              var el = document.createElement('span');
+              el.className = 'card-stats';
+              el.innerHTML = '<span class="card-heart" aria-hidden="true">♥</span> ' + row.likes.toLocaleString('ko-KR') +
+                ' · 조회 ' + row.views.toLocaleString('ko-KR');
+              el.setAttribute('aria-label', '좋아요 ' + row.likes + ', 조회 ' + row.views);
+              meta.appendChild(el);
+            });
+          });
+        })
+        .catch(function () {});
     }
   }
 
