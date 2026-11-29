@@ -3,7 +3,7 @@
 - 세무뉴스: data/news.json → index.html(NEWS), news.html(NEWS, NEWS-LIST)
 - 정부지원금: data/support.json → index.html(SUPPORT), support.html(SUPPORT, SUPPORT-LIST)
 - 미술품 소식: data/art.json → index.html(ART), art.html(ART, ART-LIST)
-- 미술품 전시 정보(월 1회): data/exhibitions.json → art-exhibitions.html(EXHIBIT, EXHIBIT-LIST)
+- 미술품 전시 이야기(월 1회): data/exhibitions.json → art-exhibitions.html(EXHIBIT, EXHIBIT-LIST)
 - 미술품 거래 · 낙찰 정보(월 1회): data/auctions.json → art-market.html(MARKET, MARKET-LIST)
 
 새 항목에는 번호(no)가 자동으로 붙고 json 파일에 저장된다. 한 번 붙은 번호는 바뀌지 않는다.
