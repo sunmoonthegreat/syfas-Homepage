@@ -6,7 +6,7 @@
 - 미술품 전시 이야기(월 1회): data/exhibitions.json → art-exhibitions.html(EXHIBIT, EXHIBIT-LIST)
 - 미술품 거래 · 낙찰 정보(월 1회): data/auctions.json → art-market.html(MARKET, MARKET-LIST)
 - 에투왈의 미술관 산책(전성일 작가 유튜브, 매주): data/videos.json → art-videos.html(VIDEOS, VIDEOS-FEATURED)
-  새 영상은 {"id", "title", "date", "seconds", "category", "format": "short"|"long"} 로 추가.
+  새 영상은 {"id", "title", "date", "category", "format": "short"|"long", "seconds"(모르면 생략)} 로 추가.
 
 새 항목에는 번호(no)가 자동으로 붙고 json 파일에 저장된다. 한 번 붙은 번호는 바뀌지 않는다.
 
@@ -86,6 +86,8 @@ YT = "https://www.youtube.com/watch?v="
 
 
 def runtime(sec):
+    if not sec:
+        return ""
     sec = int(sec)
     return f"{sec // 60}:{sec % 60:02d}"
 
@@ -98,7 +100,7 @@ def video_card(v):
             <button class="video-thumb" type="button" data-video="{vid}" data-format="{fmt}" aria-label="{e(v["title"])} 재생">
               <img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360">
               <span class="video-play" aria-hidden="true"></span>
-              <span class="video-time">{runtime(v["seconds"])}</span>
+              {f'<span class="video-time">{runtime(v.get("seconds"))}</span>' if v.get("seconds") else ""}
             </button>
             <div class="video-body">
               <div class="video-meta"><span class="news-no">No.{v["no"]}</span><span class="news-cat">{e(v["category"])}</span><span class="video-fmt">{label}</span></div>
@@ -117,7 +119,7 @@ def featured(v):
           <div class="video-feature-text">
             <p class="video-feature-label">최신 영상 · No.{v["no"]}</p>
             <h2>{e(v["title"])}</h2>
-            <p class="video-meta"><span class="news-cat">{e(v["category"])}</span><time datetime="{e(v["date"])}">{dot(e(v["date"]))}</time><span>{runtime(v["seconds"])}</span></p>
+            <p class="video-meta"><span class="news-cat">{e(v["category"])}</span><time datetime="{e(v["date"])}">{dot(e(v["date"]))}</time><span>{runtime(v.get("seconds"))}</span></p>
             <a class="btn btn-primary" href="{YT}{vid}" target="_blank" rel="noopener">YouTube에서 보기</a>
           </div>'''
 
