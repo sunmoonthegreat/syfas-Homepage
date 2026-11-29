@@ -5,7 +5,8 @@
 - `index.html` 메인 페이지 (회사소개, 서비스, 구성원, 오시는 길, 상담 문의)
 - `art.html` 미술품 투자지원센터 첫 화면 + (1) 미술품 과세 (서비스, 과세 핵심 정리, 전문가 그룹, 미술품 소식)
 - `art-exhibitions.html` (2) 전시 이야기(주요 미술관 전시), 매월 첫째 주 갱신 (`data/exhibitions.json`)
-- `art-market.html` (4) 경매 낙찰 · 거래 정보, 매월 첫째 주 갱신 (`data/auctions.json`)
+- `art-videos.html` (4) 미술관 산책 영상: 전문가 그룹 전성일 작가 유튜브 ‘에투왈의 미술관 산책’ (`data/videos.json`, 매주 새 영상 추가 후 `build_news.py`)
+- `art-market.html` (5) 경매 낙찰 · 거래 정보, 매월 첫째 주 갱신 (`data/auctions.json`)
 - `art-reports.html` (3) 작가 이야기 목록 (`REPORTS` 표시 사이에 카드 추가), 각 이야기는 `art-story-N.html`
 - `news.html`, `support.html` 세무뉴스 · 정부지원금 전체 목록
 - `data/*.json` + `scripts/build_news.py` 소식 데이터와 페이지 갱신 스크립트

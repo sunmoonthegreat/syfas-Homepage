@@ -5,6 +5,8 @@
 - 미술품 소식: data/art.json → art.html(ART, ART-LIST)  (홈 화면 칸은 2026-11-29 삭제)
 - 미술품 전시 이야기(월 1회): data/exhibitions.json → art-exhibitions.html(EXHIBIT, EXHIBIT-LIST)
 - 미술품 거래 · 낙찰 정보(월 1회): data/auctions.json → art-market.html(MARKET, MARKET-LIST)
+- 에투왈의 미술관 산책(전성일 작가 유튜브, 매주): data/videos.json → art-videos.html(VIDEOS, VIDEOS-FEATURED)
+  새 영상은 {"id", "title", "date", "seconds", "category", "format": "short"|"long"} 로 추가.
 
 새 항목에는 번호(no)가 자동으로 붙고 json 파일에 저장된다. 한 번 붙은 번호는 바뀌지 않는다.
 
@@ -79,6 +81,62 @@ def fill(text, marker, block):
     return re.sub(pattern, lambda m: m.group(1) + "\n" + block + "\n" + m.group(2), text, count=1, flags=re.S)
 
 
+VIDEOS = {"data": "data/videos.json", "page": "art-videos.html"}
+YT = "https://www.youtube.com/watch?v="
+
+
+def runtime(sec):
+    sec = int(sec)
+    return f"{sec // 60}:{sec % 60:02d}"
+
+
+def video_card(v):
+    vid = e(v["id"])
+    fmt = "short" if v.get("format") == "short" else "long"
+    label = "쇼츠" if fmt == "short" else "영상"
+    return f'''          <article class="video-card" data-cat="{e(v["category"])}">
+            <button class="video-thumb" type="button" data-video="{vid}" data-format="{fmt}" aria-label="{e(v["title"])} 재생">
+              <img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360">
+              <span class="video-play" aria-hidden="true"></span>
+              <span class="video-time">{runtime(v["seconds"])}</span>
+            </button>
+            <div class="video-body">
+              <div class="video-meta"><span class="news-no">No.{v["no"]}</span><span class="news-cat">{e(v["category"])}</span><span class="video-fmt">{label}</span></div>
+              <h3>{e(v["title"])}</h3>
+              <div class="video-foot"><time datetime="{e(v["date"])}">{dot(e(v["date"]))}</time><a href="{YT}{vid}" target="_blank" rel="noopener">YouTube에서 보기 →</a></div>
+            </div>
+          </article>'''
+
+
+def featured(v):
+    vid = e(v["id"])
+    fmt = "short" if v.get("format") == "short" else "long"
+    return f'''          <div class="video-feature-player {fmt}">
+            <iframe src="https://www.youtube-nocookie.com/embed/{vid}?rel=0" title="{e(v["title"])}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+          <div class="video-feature-text">
+            <p class="video-feature-label">최신 영상 · No.{v["no"]}</p>
+            <h2>{e(v["title"])}</h2>
+            <p class="video-meta"><span class="news-cat">{e(v["category"])}</span><time datetime="{e(v["date"])}">{dot(e(v["date"]))}</time><span>{runtime(v["seconds"])}</span></p>
+            <a class="btn btn-primary" href="{YT}{vid}" target="_blank" rel="noopener">YouTube에서 보기</a>
+          </div>'''
+
+
+def build_videos(stext):
+    items = load(VIDEOS)
+    page = ROOT / VIDEOS["page"]
+    ptext = page.read_text(encoding="utf-8")
+    if items:
+        ptext = fill(ptext, "VIDEOS-FEATURED", featured(items[0]))
+    ptext = fill(ptext, "VIDEOS", "\n".join(video_card(v) for v in items))
+    ptext = re.sub(r'(<span class="video-count">)\d*(</span>)', lambda m: m.group(1) + str(len(items)) + m.group(2), ptext)
+    page.write_text(ptext, encoding="utf-8")
+    latest = items[0]["date"] if items else ""
+    loc = re.escape(f'https://syfas.com/{VIDEOS["page"]}')
+    print(f'{VIDEOS["page"]}: {len(items)}건 반영')
+    return re.sub(rf"(<loc>{loc}</loc>\s*<lastmod>)[^<]*", lambda m: m.group(1) + latest, stext)
+
+
 def load(feed):
     path = ROOT / feed["data"]
     items = json.loads(path.read_text(encoding="utf-8"))
@@ -114,6 +172,7 @@ def main():
         stext = re.sub(rf"(<loc>{loc}</loc>\s*<lastmod>)[^<]*", lambda m: m.group(1) + latest, stext)
         print(f'{feed["page"]}: {len(items)}건 반영 (홈 {min(len(items), feed["home"])}건)')
 
+    stext = build_videos(stext)
     index.write_text(itext, encoding="utf-8")
     sitemap.write_text(stext, encoding="utf-8")
 
