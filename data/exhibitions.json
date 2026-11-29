@@ -1,6 +1,30 @@
 [
   {
     "date": "2026-11-29",
+    "category": "서울 · 퐁피두센터 한화 · 전시 이야기",
+    "title": "샤갈, 너머의 여정 (Chagall, Ever Crossing)",
+    "venue": "퐁피두센터 한화 (여의도 63빌딩)",
+    "period": "2026.11.24 ~ 2027.3.28",
+    "summary": "파리 퐁피두센터의 샤갈 컬렉션 65점(국내 첫 공개 61점)으로 1908년부터 1970년대 말까지 샤갈의 70년을 따라갑니다. 1971년 국내 첫 샤갈전에 왔던 「전쟁」(1943)이 55년 만에 다시 걸렸고, 「에펠탑의 신랑 신부」 「이카로스의 추락」 원화도 볼 수 있습니다.",
+    "source": "퐁피두센터 공식 전시 안내(영문)",
+    "url": "https://www.centrepompidou.fr/en/program/calendar/event/oUxiCHS",
+    "page": "art-exhibit-story-3.html",
+    "no": 15
+  },
+  {
+    "date": "2026-11-29",
+    "category": "서울 · 국립 · 전시 이야기",
+    "title": "모던 아트의 탄생 – 스위스 쿤스트하우스 취리히 소장품 특별전",
+    "venue": "국립중앙박물관 특별전시실 1",
+    "period": "2026.11.27 ~ 2027.4.18",
+    "summary": "스위스 최대 미술관 쿤스트하우스 취리히의 소장품이 한국에 처음 왔습니다. 1760년대부터 1950년대까지의 회화 · 조각 85점으로 모네 · 세잔 · 뭉크 · 마티스 · 피카소 · 칸딘스키 · 달리 · 자코메티를 한자리에서 만나고, 호들러 · 클레 등 스위스 미술과 취리히 다다도 함께 소개합니다.",
+    "source": "국립중앙박물관 공식 전시 안내",
+    "url": "https://www.museum.go.kr/MUSEUM/contents/M0202010000.do?schM=view&menuId=current&exhiSpThemId=3763678&listType=gallery",
+    "page": "art-exhibit-story-2.html",
+    "no": 14
+  },
+  {
+    "date": "2026-11-29",
     "category": "해외 · 전시 이야기",
     "title": "RM x SFMOMA: 너와 나 사이 (Between You and Me)",
     "venue": "미국 샌프란시스코 현대미술관(SFMOMA) 7층",
