@@ -673,9 +673,9 @@ html { scroll-padding-top: 86px; }
   .nav-menu a:not(.nav-cta)::after { display: none; }
   .hero-full { padding: calc(var(--header-h) + 28px) 0 120px; align-items: flex-end; }
   .hero-slide img { object-position: 78% 50%; }
-  .hero-shade { background: linear-gradient(0deg, rgba(6,16,38,.96) 0%, rgba(6,16,38,.85) 52%, rgba(6,16,38,.2) 78%, rgba(6,16,38,.05) 100%); }
+  .hero-shade { background: linear-gradient(0deg, rgba(6,16,38,.96) 0%, rgba(6,16,38,.85) 52%, rgba(6,16,38,.25) 78%, rgba(6,16,38,.6) 100%); }
   .hero-full { padding-top: 46vh; }
-  .hero-slide img { object-position: 74% 30%; }
+  .hero-slide img { object-position: 42% 50%; }
   .hero-full .eyebrow { letter-spacing: 1.5px; font-size: 11.5px; }
   .hero-full h1 { font-size: 31px; }
   .hero-full .hero-lead { font-size: 15.5px; }
