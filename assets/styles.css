@@ -547,7 +547,7 @@ html { scroll-padding-top: 86px; }
 .hero-slide img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; display: block; transform: scale(1.02); }
 .hero-slide.is-active img { animation: hero-zoom 9s ease-out forwards; }
 @keyframes hero-zoom { from { transform: scale(1.02); } to { transform: scale(1.1); } }
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,16,38,.88) 0%, rgba(6,16,38,.66) 38%, rgba(6,16,38,.12) 72%, rgba(6,16,38,0) 100%), linear-gradient(0deg, rgba(6,16,38,.55) 0%, rgba(6,16,38,0) 30%); }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,16,38,.6) 0%, rgba(6,16,38,0) 24%), linear-gradient(90deg, rgba(6,16,38,.88) 0%, rgba(6,16,38,.66) 38%, rgba(6,16,38,.12) 72%, rgba(6,16,38,0) 100%), linear-gradient(0deg, rgba(6,16,38,.55) 0%, rgba(6,16,38,0) 30%); }
 .hero-full .hero-inner { position: relative; z-index: 2; }
 .hero-full .eyebrow { color: #e7cf98; letter-spacing: 3px; }
 .hero-full h1 { font-size: clamp(32px, 4.6vw, 58px); line-height: 1.22; letter-spacing: -1px; max-width: 900px; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
@@ -636,12 +636,12 @@ html { scroll-padding-top: 86px; }
 
 /* 하위 페이지 상단: 전면 그림 배너 */
 .art-hero, .inherit-hero, .page-hero { background-color: #0a1a38; background-size: cover; background-position: 70% 50%; }
-.art-hero { background-image: linear-gradient(90deg, rgba(8,14,26,.9) 0%, rgba(8,14,26,.72) 45%, rgba(8,14,26,.25) 100%), url("img/hero-gallery.jpg"); }
-.inherit-hero { background-image: linear-gradient(90deg, rgba(5,24,30,.9) 0%, rgba(5,24,30,.68) 45%, rgba(5,24,30,.1) 100%), url("img/hero-steps.jpg"); }
-.inherit-hero.art-hero-compact { background-image: linear-gradient(90deg, rgba(5,24,30,.9) 0%, rgba(5,24,30,.68) 45%, rgba(5,24,30,.1) 100%), url("img/hero-steps-1200.jpg"); }
-.art-hero.art-hero-compact:not(.inherit-hero) { background-image: linear-gradient(90deg, rgba(8,14,26,.9) 0%, rgba(8,14,26,.72) 45%, rgba(8,14,26,.25) 100%), url("img/hero-gallery-1200.jpg"); }
-.page-hero { background-image: linear-gradient(90deg, rgba(6,16,38,.9) 0%, rgba(6,16,38,.7) 45%, rgba(6,16,38,.2) 100%), url("img/hero-firm.jpg"); color: #fff; position: relative; padding: 70px 0 64px; }
-.page-hero-grant { background-image: linear-gradient(90deg, rgba(6,16,38,.9) 0%, rgba(6,16,38,.7) 45%, rgba(6,16,38,.2) 100%), url("img/card-bars.jpg"); }
+.art-hero { background-image: linear-gradient(90deg, rgba(8,14,26,.9) 0%, rgba(8,14,26,.72) 45%, rgba(8,14,26,.25) 100%), url("img/photo/hero-art.jpg"); }
+.inherit-hero { background-image: linear-gradient(90deg, rgba(5,24,30,.9) 0%, rgba(5,24,30,.68) 45%, rgba(5,24,30,.1) 100%), url("img/photo/photo-hands.jpg"); }
+.inherit-hero.art-hero-compact { background-image: linear-gradient(90deg, rgba(5,24,30,.9) 0%, rgba(5,24,30,.68) 45%, rgba(5,24,30,.1) 100%), url("img/photo/photo-hands.jpg"); }
+.art-hero.art-hero-compact:not(.inherit-hero) { background-image: linear-gradient(90deg, rgba(8,14,26,.9) 0%, rgba(8,14,26,.72) 45%, rgba(8,14,26,.25) 100%), url("img/photo/hero-art-1200.jpg"); }
+.page-hero { background-image: linear-gradient(90deg, rgba(6,16,38,.9) 0%, rgba(6,16,38,.7) 45%, rgba(6,16,38,.2) 100%), url("img/photo/photo-bridge.jpg"); color: #fff; position: relative; padding: 70px 0 64px; }
+.page-hero-grant { background-image: linear-gradient(90deg, rgba(6,16,38,.9) 0%, rgba(6,16,38,.7) 45%, rgba(6,16,38,.2) 100%), url("img/photo/photo-accountants.jpg"); }
 .page-hero .eyebrow { color: #e7cf98; margin-bottom: 8px; }
 .page-hero .page-title { color: #fff; font-size: clamp(28px, 4vw, 42px); margin: 0 0 10px; }
 .page-hero .hero-lead { margin: 0; color: #dfe7f3; font-size: clamp(15px, 1.6vw, 17px); max-width: 720px; }
@@ -653,7 +653,7 @@ html { scroll-padding-top: 86px; }
 .art-hero:not(.art-hero-compact) { padding: 130px 0 110px; }
 
 /* Offices · Contact · Footer */
-.section-dark { background: linear-gradient(90deg, rgba(6,16,38,.95), rgba(6,16,38,.86)), url("img/hero-firm-1200.jpg") center / cover; }
+.section-dark { background: linear-gradient(90deg, rgba(6,16,38,.95), rgba(6,16,38,.86)), url("img/photo/photo-seoul-1200.jpg") center / cover; }
 .office { border-radius: 0; border-top: 3px solid var(--gold); }
 .contact-form { border-radius: 0; border-top: 3px solid var(--navy); }
 .contact-form input, .contact-form select, .contact-form textarea { border-radius: 4px; }
