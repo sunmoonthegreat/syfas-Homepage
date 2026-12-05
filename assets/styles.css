@@ -637,8 +637,8 @@ html { scroll-padding-top: 86px; }
 /* 하위 페이지 상단: 전면 그림 배너 */
 .art-hero, .inherit-hero, .page-hero { background-color: #0a1a38; background-size: cover; background-position: 70% 50%; }
 .art-hero { background-image: linear-gradient(90deg, rgba(8,14,26,.9) 0%, rgba(8,14,26,.72) 45%, rgba(8,14,26,.25) 100%), url("img/photo/hero-art.jpg"); }
-.inherit-hero { background-image: linear-gradient(90deg, rgba(5,24,30,.9) 0%, rgba(5,24,30,.68) 45%, rgba(5,24,30,.1) 100%), url("img/photo/photo-hands.jpg"); }
-.inherit-hero.art-hero-compact { background-image: linear-gradient(90deg, rgba(5,24,30,.9) 0%, rgba(5,24,30,.68) 45%, rgba(5,24,30,.1) 100%), url("img/photo/photo-hands.jpg"); }
+.inherit-hero { background-image: linear-gradient(90deg, rgba(5,24,30,.9) 0%, rgba(5,24,30,.68) 45%, rgba(5,24,30,.1) 100%), url("img/photo/photo-legacy.jpg"); }
+.inherit-hero.art-hero-compact { background-image: linear-gradient(90deg, rgba(5,24,30,.9) 0%, rgba(5,24,30,.68) 45%, rgba(5,24,30,.1) 100%), url("img/photo/photo-legacy.jpg"); }
 .art-hero.art-hero-compact:not(.inherit-hero) { background-image: linear-gradient(90deg, rgba(8,14,26,.9) 0%, rgba(8,14,26,.72) 45%, rgba(8,14,26,.25) 100%), url("img/photo/hero-art-1200.jpg"); }
 .page-hero { background-image: linear-gradient(90deg, rgba(6,16,38,.9) 0%, rgba(6,16,38,.7) 45%, rgba(6,16,38,.2) 100%), url("img/photo/photo-bridge.jpg"); color: #fff; position: relative; padding: 70px 0 64px; }
 .page-hero-grant { background-image: linear-gradient(90deg, rgba(6,16,38,.9) 0%, rgba(6,16,38,.7) 45%, rgba(6,16,38,.2) 100%), url("img/photo/photo-accountants.jpg"); }

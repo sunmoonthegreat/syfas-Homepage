@@ -9,7 +9,7 @@ Unsplash 무료 라이선스(Unsplash License, 상업적 이용 가능, 출처 �
 | hero-meeting | https://images.unsplash.com/photo-1731458769726-cef60c792665 |
 | photo-seoul | https://images.unsplash.com/photo-1785042362437-9dc9c8e91856 |
 | photo-bridge | https://images.unsplash.com/photo-1796169711491-3b2003c352e6 |
-| photo-hands | https://images.unsplash.com/photo-1534768654272-e97681c3a2c7 |
+| photo-legacy | https://images.unsplash.com/photo-1508963493744-76fce69379c0 |
 | photo-sculpture | https://images.unsplash.com/photo-1647792845543-a8032c59cbdf |
 | photo-signing | https://images.unsplash.com/photo-1562564055-71e051d33c19 |
 | photo-classic-gallery | https://images.unsplash.com/photo-1565799515768-2dcfd834625c |
