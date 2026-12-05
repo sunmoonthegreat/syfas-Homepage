@@ -51,7 +51,7 @@
   }
   </script>
 </head>
-<body>
+<body class="home">
   <header class="site-header" id="top">
     <div class="container nav">
       <a class="brand" href="#top" aria-label="신영회계법인 홈">
@@ -74,24 +74,122 @@
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-pattern" aria-hidden="true"></div>
+    <section class="hero hero-full" aria-label="신영회계법인 소개">
+      <div class="hero-slides" aria-hidden="true">
+        <figure class="hero-slide is-active"><img src="assets/img/hero-generations.jpg" srcset="assets/img/hero-generations-1200.jpg 1200w, assets/img/hero-generations.jpg 2400w" sizes="100vw" alt="" fetchpriority="high"></figure>
+        <figure class="hero-slide"><img src="assets/img/hero-gallery.jpg" srcset="assets/img/hero-gallery-1200.jpg 1200w, assets/img/hero-gallery.jpg 2400w" sizes="100vw" alt="" loading="lazy"></figure>
+        <figure class="hero-slide"><img src="assets/img/hero-firm.jpg" srcset="assets/img/hero-firm-1200.jpg 1200w, assets/img/hero-firm.jpg 2400w" sizes="100vw" alt="" loading="lazy"></figure>
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
       <div class="container hero-inner">
         <p class="eyebrow">A perfect solution for a client</p>
-        <h1>세대를 잇는 상속·증여 플랜,<br>가치를 아는 미술품 거래 지원</h1>
+        <h1>세대를 잇는 <br class="br-mobile">상속·증여 플랜,<br>가치를 아는 <br class="br-mobile">미술품 거래 지원</h1>
         <p class="hero-lead">회계감사부터 세무, 상속·증여, 재무자문, 경영컨설팅까지.<br class="br-desktop">
           특히 <strong class="hero-accent">미술품 거래 지원</strong>에 특화되어 작품 추천(전문딜러 연계), 작품의 진위 및 시가 감정 지원(감정기관 연계), 미술품 상속 관련 자문, 미술품 펀드 구성 자문 및 관련 세무처리까지 함께합니다.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="inherit.html">상속·증여플랜센터</a>
-          <a class="btn btn-primary" href="art.html">미술품 투자지원센터</a>
+          <a class="btn btn-light" href="inherit.html">상속·증여플랜센터 <span aria-hidden="true">→</span></a>
+          <a class="btn btn-outline-light" href="art.html">미술품 투자지원센터 <span aria-hidden="true">→</span></a>
         </div>
+      </div>
+      <div class="hero-bar">
+        <div class="container hero-bar-inner">
+          <ol class="hero-dots" aria-label="첫 화면 그림 선택">
+            <li><button type="button" class="is-active" data-slide="0"><span>01</span>상속·증여 플랜</button></li>
+            <li><button type="button" data-slide="1"><span>02</span>미술품 거래 지원</button></li>
+            <li><button type="button" data-slide="2"><span>03</span>회계 · 세무 전문가</button></li>
+          </ol>
+          <button type="button" class="hero-pause" aria-label="그림 넘김 멈춤" aria-pressed="false"><span aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts-strip" aria-label="신영회계법인 한눈에 보기">
+      <div class="container">
         <dl class="hero-facts">
           <div><dt>특화 분야</dt><dd>상속·증여 플랜 · 미술품 거래 지원</dd></div>
           <div><dt>설립</dt><dd>2004년</dd></div>
           <div><dt>사무소</dt><dd>서울 · 울산 · 부산</dd></div>
+          <div><dt>상담</dt><dd><a href="#contact">이메일 상담 접수 →</a></dd></div>
         </dl>
       </div>
-      <p class="hero-hanja" aria-hidden="true">新榮會計法人</p>
+    </section>
+
+    <section class="section" id="updates">
+      <div class="container">
+        <div class="news-head">
+          <div>
+            <p class="section-label">Latest Updates</p>
+            <h2>새로 올라온 글</h2>
+            <p class="section-lead">뉴스레터, 작가 · 전시 이야기, 세무뉴스의 가장 최근 글을 모았습니다.</p>
+          </div>
+        </div>
+        <div class="update-cards">
+          <a class="update-card" href="inherit.html#newsletter" data-latest="inherit.html" data-item=".story-card" data-no=".story-card-no" data-title="h3" data-sub=".story-card-sub">
+            <span class="update-img"><img src="assets/img/card-papers.jpg" alt="" loading="lazy" width="960" height="600"></span>
+            <span class="update-body">
+              <span class="update-cat">상속·증여 뉴스레터</span>
+              <strong class="update-title">상속·증여세 뉴스레터</strong>
+              <span class="update-sub">가업상속 · 상속·증여 설계 · 보유세 이슈를 정리해 전해드립니다.</span>
+              <span class="update-more">자세히 보기 <span aria-hidden="true">›</span></span>
+            </span>
+          </a>
+          <a class="update-card" href="art-reports.html" data-latest="art-reports.html" data-item=".story-card" data-no=".story-card-no" data-title="h3" data-sub=".story-card-sub">
+            <span class="update-img"><img src="assets/img/card-canvas.jpg" alt="" loading="lazy" width="960" height="600"></span>
+            <span class="update-body">
+              <span class="update-cat">작가 이야기</span>
+              <strong class="update-title">한국 현대미술 작가 이야기</strong>
+              <span class="update-sub">작가의 작품 세계와 시장 이야기를 함께 읽습니다.</span>
+              <span class="update-more">자세히 보기 <span aria-hidden="true">›</span></span>
+            </span>
+          </a>
+          <a class="update-card" href="art-exhibitions.html" data-latest="art-exhibitions.html" data-item=".archive-list a" data-no=".arc-no" data-title=".arc-title" data-sub=".arc-deadline">
+            <span class="update-img"><img src="assets/img/card-pedestal.jpg" alt="" loading="lazy" width="960" height="600"></span>
+            <span class="update-body">
+              <span class="update-cat">전시 이야기</span>
+              <strong class="update-title">주요 미술관 전시 이야기</strong>
+              <span class="update-sub">국공립 · 사립 미술관의 주요 전시를 해설과 함께 소개합니다.</span>
+              <span class="update-more">자세히 보기 <span aria-hidden="true">›</span></span>
+            </span>
+          </a>
+          <a class="update-card" href="news.html" data-latest="news.html" data-item=".archive-list a" data-no=".arc-no" data-title=".arc-title" data-sub=".arc-cat">
+            <span class="update-img"><img src="assets/img/card-bars.jpg" alt="" loading="lazy" width="960" height="600"></span>
+            <span class="update-body">
+              <span class="update-cat">세무뉴스</span>
+              <strong class="update-title">이번 주 세무뉴스</strong>
+              <span class="update-sub">세법 개정과 신고 · 납부 일정을 매주 정리합니다.</span>
+              <span class="update-more">자세히 보기 <span aria-hidden="true">›</span></span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="centers">
+      <div class="container">
+        <p class="section-label">Featured Services</p>
+        <h2>신영회계법인의 두 센터</h2>
+        <p class="section-lead">특화 분야를 전담하는 두 센터에서 설계부터 신고까지 함께합니다.</p>
+        <div class="feature-cards">
+          <a class="feature-card" href="inherit.html">
+            <span class="feature-img"><img src="assets/img/hero-steps-1200.jpg" alt="" loading="lazy" width="1200" height="675"></span>
+            <span class="feature-body">
+              <span class="feature-num">01</span>
+              <strong>상속·증여플랜센터</strong>
+              <span>누가(납세자) · 어떤 세금으로(세목) · 언제(기간귀속) 넘길지 3단계로 설계합니다. 가업승계 · 부동산 · 금융자산 · 미술품까지 함께 살핍니다.</span>
+              <em>센터 바로가기 →</em>
+            </span>
+          </a>
+          <a class="feature-card" href="art.html">
+            <span class="feature-img"><img src="assets/img/hero-gallery-1200.jpg" alt="" loading="lazy" width="1200" height="675"></span>
+            <span class="feature-body">
+              <span class="feature-num">02</span>
+              <strong>미술품 투자지원센터</strong>
+              <span>미술품을 사고, 보유하고, 팔고, 물려주는 모든 단계의 세금과 회계를 지원합니다. 전시 · 경매 정보와 작가 이야기도 전해드립니다.</span>
+              <em>센터 바로가기 →</em>
+            </span>
+          </a>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="about">
@@ -99,6 +197,7 @@
         <div>
           <p class="section-label">About</p>
           <h2>고객의 경영목표 달성에<br>함께하는 동반자</h2>
+          <figure class="about-img"><img src="assets/img/hero-firm-1200.jpg" alt="" loading="lazy" width="1200" height="675"></figure>
         </div>
         <div class="about-text">
           <p>신영회계법인은 2004년 3월에 설립되어 미술품 거래 지원을 특화 분야로 삼고, 감사 및 회계자문, 기장 및 세무대행, 세무조사 대응 및 조세불복, 경영컨설팅 등 재무 · 세무 · 경영 분야의 종합 서비스를 제공하고 있습니다.</p>

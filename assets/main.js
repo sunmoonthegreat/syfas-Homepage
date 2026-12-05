@@ -210,3 +210,64 @@
     }
   }
 })();
+
+// 첫 화면 그림 자동 넘김(7초) · 번호 버튼 · 멈춤 버튼
+(function () {
+  var hero = document.querySelector('.hero-full');
+  if (!hero) return;
+  var slides = hero.querySelectorAll('.hero-slide');
+  var dots = hero.querySelectorAll('.hero-dots button');
+  var pause = hero.querySelector('.hero-pause');
+  var cur = 0, timer = null;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(i) {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach(function (s, k) {
+      s.classList.toggle('is-active', k === cur);
+      if (k === cur) { var img = s.querySelector('img'); if (img) img.loading = 'eager'; }
+    });
+    dots.forEach(function (d, k) {
+      d.classList.remove('is-active');
+      if (k === cur) { void d.offsetWidth; d.classList.add('is-active'); }
+      d.setAttribute('aria-current', k === cur ? 'true' : 'false');
+    });
+  }
+  function start() { stop(); timer = setInterval(function () { show(cur + 1); }, 7000); }
+  function stop() { if (timer) clearInterval(timer); timer = null; }
+  function setPaused(p) {
+    hero.classList.toggle('paused', p);
+    pause.setAttribute('aria-pressed', String(p));
+    pause.setAttribute('aria-label', p ? '그림 넘김 다시 시작' : '그림 넘김 멈춤');
+    p ? stop() : start();
+  }
+  dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); if (!hero.classList.contains('paused')) start(); }); });
+  pause.addEventListener('click', function () { setPaused(!hero.classList.contains('paused')); });
+  if (reduce) setPaused(true); else start();
+})();
+
+// Latest Updates: 각 목록 페이지에서 가장 최근 글(번호가 가장 큰 글)을 찾아 카드 제목 · 링크를 자동으로 바꿉니다.
+(function () {
+  var cards = document.querySelectorAll('[data-latest]');
+  if (!cards.length || !window.fetch || !window.DOMParser) return;
+  cards.forEach(function (card) {
+    var src = card.getAttribute('data-latest');
+    fetch(src, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var best = null, bestNo = -1;
+      doc.querySelectorAll(card.getAttribute('data-item')).forEach(function (el) {
+        var noEl = el.querySelector(card.getAttribute('data-no'));
+        var no = noEl ? parseInt(noEl.textContent.replace(/[^0-9]/g, ''), 10) : NaN;
+        if (!isNaN(no) && no > bestNo) { bestNo = no; best = el; }
+      });
+      if (!best) return;
+      var t = best.querySelector(card.getAttribute('data-title'));
+      var sub = best.querySelector(card.getAttribute('data-sub'));
+      if (t) card.querySelector('.update-title').textContent = t.textContent.trim();
+      if (sub && sub.textContent.trim()) card.querySelector('.update-sub').textContent = sub.textContent.trim();
+      var href = best.getAttribute('href');
+      if (href) card.setAttribute('href', href.charAt(0) === '#' ? src + href : href);
+      var cat = card.querySelector('.update-cat');
+      if (cat && cat.textContent.indexOf('No.') < 0) cat.textContent += ' · No.' + bestNo;
+    }).catch(function () {});
+  });
+})();

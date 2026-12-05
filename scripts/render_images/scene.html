@@ -1,0 +1,222 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const P = new URLSearchParams(location.search);
+const W = +P.get('w') || 1600, H = +P.get('h') || 900, NAME = P.get('s') || 'rings';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);
+
+// materials
+const M = {
+  gold: () => new THREE.MeshPhysicalMaterial({ color: 0xd6b06a, metalness: 1, roughness: 0.22, clearcoat: 0.3 }),
+  goldMatte: () => new THREE.MeshPhysicalMaterial({ color: 0xc9a865, metalness: 1, roughness: 0.42 }),
+  pearl: () => new THREE.MeshPhysicalMaterial({ color: 0xf3eee4, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25, sheen: 0.3 }),
+  matte: (c, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 }),
+  glass: (c = 0xffffff) => new THREE.MeshPhysicalMaterial({ color: c, metalness: 0, roughness: 0.06, transmission: 1, thickness: 0.6, ior: 1.45, transparent: true, opacity: 1 }),
+  navySatin: () => new THREE.MeshPhysicalMaterial({ color: 0x0f2a5c, roughness: 0.35, clearcoat: 0.5 }),
+};
+
+function backdrop(color, opts = {}) {
+  // seamless cyclorama: floor curving up into the wall (no hard horizon)
+  const wallZ = opts.wallZ ?? -14, R = opts.R ?? 7, segX = 2, segY = 160;
+  const geo = new THREE.PlaneGeometry(200, 1, segX, segY);
+  const pos = geo.attributes.position;
+  // param t in [0,1] along profile: floor (z from 60 to wallZ+R), arc, wall (y from R to 60)
+  const L1 = 60 - (wallZ + R), L2 = Math.PI * R / 2, L3 = 60 - R, L = L1 + L2 + L3;
+  for (let i = 0; i < pos.count; i++) {
+    const t = (pos.getY(i) + 0.5) * L; let y, z;
+    if (t < L1) { y = 0; z = 60 - t; }
+    else if (t < L1 + L2) { const a = (t - L1) / R; y = R - R * Math.cos(a); z = wallZ + R - R * Math.sin(a); }
+    else { y = R + (t - L1 - L2); z = wallZ; }
+    pos.setXYZ(i, pos.getX(i), y, z);
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, M.matte(color, opts.rough ?? 0.9)); m.material.side = THREE.DoubleSide;
+  // normals point toward camera? flip if needed
+  const n = geo.attributes.normal; if (n.getY(0) < 0 || n.getZ(pos.count - 1) < 0) { for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); }
+  m.receiveShadow = true; scene.add(m);
+  if (opts.glow) { const g = new THREE.PointLight(opts.glow, opts.glowI ?? 60, 0, 1.4); g.position.set(opts.glowX ?? 0, opts.glowY ?? 4, wallZ + 2.5); scene.add(g); }
+  return { floor: m, wall: m };
+}
+function key(x, y, z, int = 2.4, color = 0xfff4e0, size = 14) {
+  const l = new THREE.DirectionalLight(color, int);
+  l.position.set(x, y, z); l.castShadow = true;
+  l.shadow.mapSize.set(2048, 2048);
+  const c = l.shadow.camera; c.left = -size; c.right = size; c.top = size; c.bottom = -size; c.near = 0.5; c.far = 80;
+  l.shadow.radius = 14; l.shadow.blurSamples = 24; l.shadow.bias = -0.0005;
+  scene.add(l); return l;
+}
+function spot(x, y, z, tx, ty, tz, int = 300, angle = 0.35, color = 0xfff1d6) {
+  const s = new THREE.SpotLight(color, int, 0, angle, 0.6, 1.6);
+  s.position.set(x, y, z); s.target.position.set(tx, ty, tz); s.castShadow = true;
+  s.shadow.mapSize.set(2048, 2048); s.shadow.radius = 10; s.shadow.blurSamples = 20; s.shadow.bias = -0.0004;
+  scene.add(s, s.target); return s;
+}
+function mesh(geo, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }
+const ring = (R, r) => new THREE.TorusGeometry(R, r, 64, 256);
+const sphere = (r) => new THREE.SphereGeometry(r, 96, 64);
+
+// canvas-painted abstract artwork texture
+function painting(seed, palette, w = 1024, h = 768) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = palette[0]; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9; i++) {
+    g.globalAlpha = 0.55 + rnd() * 0.4; g.fillStyle = palette[1 + (i % (palette.length - 1))];
+    const t = rnd();
+    if (t < 0.4) { g.beginPath(); g.arc(rnd() * w, rnd() * h, 60 + rnd() * 260, 0, Math.PI * 2); g.fill(); }
+    else if (t < 0.75) { g.save(); g.translate(rnd() * w, rnd() * h); g.rotate((rnd() - 0.5) * 0.6); g.fillRect(-200 * rnd() - 60, -30 - rnd() * 140, 120 + rnd() * 380, 40 + rnd() * 200); g.restore(); }
+    else { g.lineWidth = 6 + rnd() * 26; g.strokeStyle = palette[1 + (i % (palette.length - 1))]; g.beginPath(); g.moveTo(rnd() * w, rnd() * h); g.bezierCurveTo(rnd() * w, rnd() * h, rnd() * w, rnd() * h, rnd() * w, rnd() * h); g.stroke(); }
+  }
+  // canvas grain
+  g.globalAlpha = 0.06; for (let i = 0; i < 9000; i++) { g.fillStyle = rnd() > 0.5 ? '#fff' : '#000'; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function frame(tex, w, h, x, y, z, ry = 0) {
+  const grp = new THREE.Group();
+  const fr = new THREE.Mesh(new RoundedBoxGeometry(w + 0.16, h + 0.16, 0.08, 2, 0.01), M.matte(0x1a1a1a, 0.5));
+  fr.castShadow = true; grp.add(fr);
+  const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 }));
+  art.position.z = 0.045; grp.add(art);
+  grp.position.set(x, y, z); grp.rotation.y = ry; scene.add(grp); return grp;
+}
+
+const scenes = {
+  // 세대를 잇는: 서로 걸린 두 금빛 고리 + 진주 구, 짙은 남색
+  rings() {
+    scene.background = new THREE.Color(0x0a1a38);
+    scene.fog = new THREE.Fog(0x0a1a38, 18, 42);
+    backdrop(0x0f2348, { wallZ: -9, R: 6, glow: 0x4d72b3, glowI: 110, glowX: 4.5, glowY: 4 });
+    key(-6, 12, 8, 2.4); key(9, 5, 3, 0.7, 0xbfd6ff, 16);
+    scene.add(new THREE.HemisphereLight(0x8fb2ff, 0x0a1a38, 0.35));
+    const r1 = mesh(ring(1.9, 0.11), M.gold(), 3.2, 1.9 + 0.11, -0.6); r1.rotation.set(0, 0.55, 0);
+    const r2 = mesh(ring(1.9, 0.11), M.gold(), 5.05, 1.9 + 0.11 + 0.35, -1.5); r2.rotation.set(0, -1.05, 0);
+    mesh(sphere(0.55), M.pearl(), 1.2, 0.55, 1.4);
+    mesh(sphere(0.3), M.pearl(), 7.4, 0.3, 0.9);
+    mesh(sphere(0.2), M.gold(), 2.4, 0.2, 2.4);
+    cam.position.set(-1.5, 2.6, 14.5); cam.lookAt(0.4, 2.0, 0);
+  },
+  // 미술품: 갤러리 벽, 조명 받은 그림 3점, 조각 받침대
+  gallery() {
+    scene.background = new THREE.Color(0x111111);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshPhysicalMaterial({ color: 0x4e3f33, roughness: 0.35, clearcoat: 0.4 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
+    const wl = new THREE.Mesh(new THREE.PlaneGeometry(60, 20), M.matte(0xe9e4dc, 0.95)); wl.position.set(0, 10, -6); wl.receiveShadow = true; scene.add(wl);
+    scene.environmentIntensity = 0.25;
+    scene.add(new THREE.HemisphereLight(0xfff5e6, 0x2a2018, 0.35));
+    frame(painting(7, ['#efe6d6', '#0f2a5c', '#c8a96a', '#a23b2a', '#1c1c1c']), 3.2, 2.3, -4.2, 2.6, -5.9);
+    frame(painting(23, ['#1d2a3a', '#c8a96a', '#e9dcc4', '#3d8bd4', '#7a2e2e']), 2.6, 3.4, 0.4, 2.9, -5.9);
+    frame(painting(91, ['#d8cfc0', '#2f4a3a', '#0b2350', '#d99a3a']), 2.2, 1.6, 4.4, 2.6, -5.9);
+    spot(-4.2, 8, -1.5, -4.2, 2.6, -6, 220, 0.3);
+    spot(0.4, 8, -1.5, 0.4, 2.9, -6, 240, 0.32);
+    spot(4.4, 8, -1.5, 4.4, 2.6, -6, 200, 0.28);
+    const ped = mesh(new THREE.BoxGeometry(1.1, 1.6, 1.1), M.matte(0xf4f1ec, 0.7), 2.4, 0.8, -1.6);
+    const sc = mesh(new THREE.TorusKnotGeometry(0.42, 0.12, 300, 48, 2, 3), M.gold(), 2.4, 2.15, -1.6);
+    spot(2.4, 7, 1.5, 2.4, 1.8, -1.6, 140, 0.22);
+    cam.position.set(-1.5, 2.3, 9.5); cam.lookAt(0.3, 2.2, -4);
+  },
+  // 상속·증여: 계단처럼 오르는 블록 + 금빛 구 (단계별 설계)
+  steps() {
+    scene.background = new THREE.Color(0x0e2a2c); scene.fog = new THREE.Fog(0x0e2a2c, 16, 40);
+    backdrop(0x1c4a4d, { wallZ: -8, R: 6, glow: 0x7fc7b4, glowI: 70, glowX: 2, glowY: 4 });
+    key(-7, 11, 6, 2.6); scene.add(new THREE.HemisphereLight(0xb6ecdf, 0x0e2a2c, 0.45));
+    const mat = M.matte(0xe8e2d6, 0.55);
+    for (let i = 0; i < 5; i++) mesh(new RoundedBoxGeometry(1.4, 0.6 + i * 0.6, 1.4, 4, 0.05), mat, -2.8 + i * 1.45, (0.6 + i * 0.6) / 2, -0.5 - i * 0.15);
+    mesh(sphere(0.42), M.gold(), -2.8 + 4 * 1.45, 3.0 + 0.42, -1.1);
+    mesh(sphere(0.28), M.gold(), -2.8, 0.6 + 0.28, -0.5);
+    cam.position.set(-3, 4.2, 12); cam.lookAt(0.2, 1.6, -0.6);
+  },
+  // 회사: 유리 기둥(빌딩 추상) 숲, 남색·하늘빛
+  towers() {
+    scene.background = new THREE.Color(0x081a3a);
+    scene.fog = new THREE.Fog(0x0b2048, 12, 40);
+    backdrop(0x0d2148, { wallZ: -20, R: 8, glow: 0x6f9be0, glowI: 160, glowX: 0, glowY: 6 });
+    key(-8, 14, 10, 2.0, 0xfff4e0, 20); key(10, 4, 6, 0.8, 0x7fb5ff, 20);
+    scene.add(new THREE.HemisphereLight(0x9cc6ff, 0x081a3a, 0.4));
+    let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 9; col++) {
+      const h = 1.2 + rnd() * (2 + row * 1.6), w = 0.9;
+      const x = -8 + col * 2.0 + (row % 2) * 1.0, z = 1 - row * 2.6;
+      const m = (row + col) % 3 === 0 ? M.glass(0xcfe3ff) : M.matte(0xe4ebf5, 0.45);
+      mesh(new RoundedBoxGeometry(w, h, w, 3, 0.03), m, x, h / 2, z);
+    }
+    mesh(sphere(0.32), M.gold(), 0.9, 0.32, 3.0);
+    cam.position.set(-3, 1.2, 13); cam.lookAt(0, 2.6, -2);
+  },
+  // 뉴스레터: 겹쳐진 종이 시트 + 금 펜(막대)
+  papers() {
+    scene.background = new THREE.Color(0xe9e4da);
+    backdrop(0xddd6ca, { wallZ: -8 });
+    key(-5, 12, 6, 2.8); scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8f7c, 0.5));
+    const paper = M.matte(0xfbfaf6, 0.9);
+    for (let i = 0; i < 6; i++) { const m = mesh(new THREE.BoxGeometry(2.1, 0.02, 2.97), paper, (i - 3) * 0.12, 0.02 + i * 0.03, 0); m.rotation.y = (i - 3) * 0.09; }
+    const navy = mesh(new THREE.BoxGeometry(2.1, 0.03, 2.97), M.navySatin(), 0.2, 0.22, 0.05); navy.rotation.y = -0.18;
+    const pen = mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 48), M.gold(), 1.2, 0.3, 0.6); pen.rotation.set(Math.PI / 2, 0, 0.6);
+    mesh(sphere(0.18), M.gold(), -1.7, 0.18, 1.6);
+    cam.position.set(0, 5.5, 5.6); cam.lookAt(0, 0, 0.1);
+  },
+  // 세무뉴스: 막대 그래프 형태의 블록 + 금빛 원판(동전)
+  bars() {
+    scene.background = new THREE.Color(0x0b2350);
+    backdrop(0x0f2348, { wallZ: -8, R: 6, glow: 0x4d72b3, glowI: 90, glowX: 1, glowY: 4 }); scene.fog = new THREE.Fog(0x0b2350, 14, 36);
+    key(-6, 10, 7, 2.6); scene.add(new THREE.HemisphereLight(0x9cc6ff, 0x0b2350, 0.45));
+    const hs = [1.2, 1.9, 1.5, 2.6, 3.3];
+    hs.forEach((h, i) => mesh(new RoundedBoxGeometry(0.8, h, 0.8, 3, 0.04), i === 4 ? M.goldMatte() : M.matte(0xe9eef6, 0.5), -2.4 + i * 1.2, h / 2, 0));
+    for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.09, 96), M.gold(), 2.8, 0.045 + i * 0.095, 1.3);
+    cam.position.set(-2.5, 3.6, 9.5); cam.lookAt(0.2, 1.4, 0);
+  },
+  // 전시: 받침대 위 조각 + 스포트라이트 (어두운 전시실)
+  pedestal() {
+    scene.background = new THREE.Color(0x0d0d0f);
+    backdrop(0x2a2622, { wallZ: -5, R: 4 });
+    scene.environmentIntensity = 0.18;
+    mesh(new THREE.BoxGeometry(1.4, 2.2, 1.4), M.matte(0xf2efe9, 0.7), 0, 1.1, 0);
+    const s = mesh(sphere(0.55), M.pearl(), -0.15, 2.75, 0);
+    const r = mesh(ring(0.75, 0.06), M.gold(), 0.2, 2.95, 0.1); r.rotation.set(0.3, 0.7, 0.2);
+    spot(0, 9, 2.5, 0, 2.2, 0, 320, 0.26);
+    scene.add(new THREE.HemisphereLight(0xfff3e0, 0x0d0d0f, 0.12));
+    cam.position.set(0, 2.3, 8.5); cam.lookAt(0, 1.9, 0);
+  },
+  // 작가 이야기: 이젤 위 캔버스(추상화)
+  canvas() {
+    scene.background = new THREE.Color(0xe6e0d6);
+    backdrop(0xd8d0c3, { wallZ: -4, R: 3 });
+    key(-6, 9, 7, 2.2); scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8576, 0.55));
+    const g = new THREE.Group(); scene.add(g);
+    const wood = M.matte(0x7a5a3a, 0.6);
+    [[-0.9, 0.08], [0.9, -0.08]].forEach(([x, rz]) => { const leg = mesh(new THREE.BoxGeometry(0.09, 4.2, 0.09), wood, x, 2.1, 0); leg.rotation.z = rz; });
+    const back = mesh(new THREE.BoxGeometry(0.09, 4, 0.09), wood, 0, 2.0, -0.8); back.rotation.x = -0.25;
+    mesh(new THREE.BoxGeometry(2.4, 0.08, 0.25), wood, 0, 1.35, 0.1);
+    const art = frame(painting(311, ['#f2ece1', '#0f2a5c', '#c8a96a', '#d0544f', '#2f6b5e']), 2.0, 2.5, 0, 2.7, 0.12); art.rotation.x = -0.06;
+    cam.position.set(-1.4, 2.6, 8); cam.lookAt(0.1, 2.3, 0);
+  },
+};
+
+scenes[NAME]();
+cam.aspect = W / H; cam.updateProjectionMatrix();
+scene.traverse(o => { if (o.isMesh && o.material.map) o.material.needsUpdate = true; });
+renderer.render(scene, cam);
+renderer.render(scene, cam);
+window.DONE = true;
+</script></body></html>
