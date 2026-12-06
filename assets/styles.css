@@ -558,6 +558,10 @@ html { scroll-padding-top: 86px; }
 .hero-full .hero-inner { position: relative; z-index: 2; }
 .hero-full .eyebrow { color: #e7cf98; letter-spacing: 3px; }
 .hero-full h1 { font-size: clamp(32px, 4.6vw, 58px); line-height: 1.22; letter-spacing: -1px; max-width: 900px; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+.hero-title .hero-line { display: block; padding-left: .45em; border-left: 4px solid var(--gold); }
+.hero-title .hero-line + .hero-line { margin-top: .55em; }
+.hero-full h1.hero-title { margin-bottom: .75em; }
+.hero-title em { font-style: normal; color: #f1dcaa; }
 .hero-full .hero-lead { color: #e3eaf5; max-width: 640px; font-weight: 400; }
 .hero-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; border-top: 1px solid rgba(255,255,255,.18); background: rgba(6,16,38,.35); backdrop-filter: blur(6px); }
 .hero-bar-inner { display: flex; align-items: stretch; justify-content: space-between; }
