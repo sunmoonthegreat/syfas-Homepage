@@ -56,21 +56,30 @@
       '<span class="like-label">좋아요</span><span class="like-count"></span></button>' +
       '<p class="view-count"></p>';
     var btn = box.querySelector('.like-btn');
-    var countEl = box.querySelector('.like-count');
     var viewEl = box.querySelector('.view-count');
     var meta = article.querySelector('.story-meta');
     var metaView = null;
+    var topBtn = null;
     if (meta) {
       metaView = document.createElement('span');
       metaView.className = 'meta-views';
       meta.appendChild(metaView);
+      // 글 맨 위에도 작은 ♥ 버튼(휴대폰에서 글 끝까지 내리지 않아도 누를 수 있게)
+      topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.className = 'meta-like';
+      topBtn.innerHTML = '<span class="like-heart" aria-hidden="true">♥</span><span class="meta-like-label">좋아요</span><span class="like-count"></span>';
+      meta.appendChild(topBtn);
     }
+    var btns = topBtn ? [btn, topBtn] : [btn];
 
     var render = function () {
-      btn.classList.toggle('liked', liked);
-      btn.setAttribute('aria-pressed', String(liked));
-      btn.setAttribute('aria-label', liked ? '좋아요 취소' : '좋아요');
-      countEl.textContent = count === null ? '' : fmt(count);
+      btns.forEach(function (b) {
+        b.classList.toggle('liked', liked);
+        b.setAttribute('aria-pressed', String(liked));
+        b.setAttribute('aria-label', liked ? '좋아요 취소' : '좋아요');
+        b.querySelector('.like-count').textContent = count === null ? '' : fmt(count);
+      });
       viewEl.textContent = views === null ? '' : '조회 ' + fmt(views);
       if (metaView) metaView.textContent = views === null ? '' : ' · 조회 ' + fmt(views);
     };
@@ -84,20 +93,22 @@
       });
     };
 
-    btn.addEventListener('click', function () {
-      if (btn.disabled) return;
+    var busy = false;
+    var onLike = function () {
+      if (busy) return;
       liked = !liked;
       set(store, liked ? '1' : null);
       if (count !== null) count = Math.max(0, count + (liked ? 1 : -1));
-      btn.classList.remove('pop'); void btn.offsetWidth; if (liked) btn.classList.add('pop');
+      btns.forEach(function (b) { b.classList.remove('pop'); void b.offsetWidth; if (liked) b.classList.add('pop'); });
       render();
       if (!ready) return;
-      btn.disabled = true;
+      busy = true;
       api('rpc/like_post', { p_slug: slug, p_delta: liked ? 1 : -1 })
         .then(function (n) { if (typeof n === 'number') count = n; })
         .catch(function () {})
-        .then(function () { btn.disabled = false; render(); });
-    });
+        .then(function () { busy = false; render(); });
+    };
+    btns.forEach(function (b) { b.addEventListener('click', onLike); });
 
     var anchor = article.querySelector('.nl-consult') || article.querySelector('.story-sources') || article.querySelector('.story-back');
     if (anchor) anchor.parentNode.insertBefore(box, anchor);
