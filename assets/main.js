@@ -37,6 +37,7 @@
     key: 'sb_publishable_s4oGHYXgTsreeAzo_o5klA_vnu4TLE9'  // 공개용 키(publishable). 비밀 키(secret / service_role)는 절대 넣지 마세요.
   };
   var SLUG_RE = /^(art-story|art-exhibit-story|inherit-newsletter)-\d{1,3}$/;
+  var CARD_SLUG_RE = /^exhibit-\d{1,3}$/;  // 전시 이야기 목록의 전시 안내 카드(art-exhibitions.html#exhibit-N)
   var article = document.querySelector('article.story');
   var slug = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   if (article && SLUG_RE.test(slug)) {
@@ -131,10 +132,70 @@
     }
   }
 
+  // 전시 이야기 목록(art-exhibitions.html)의 전시 카드마다 ♥ 좋아요 버튼.
+  // 해설 글이 있는 카드는 그 글(art-exhibit-story-N)과 숫자를 함께 쓰고, 없는 카드는 exhibit-N 으로 따로 셉니다.
+  var likeCards = {};
+  if (LIKES.url && LIKES.key && !article) {
+    document.querySelectorAll('.news-item[id^="exhibit-"]').forEach(function (card) {
+      var meta = card.querySelector('.news-meta');
+      if (!meta) return;
+      var detail = card.querySelector('a.news-detail[href]');
+      var s = detail ? (detail.getAttribute('href') || '').split(/[?#]/)[0].replace(/\.html$/, '') : card.id;
+      if (!(SLUG_RE.test(s) || CARD_SLUG_RE.test(s))) return;
+      var cget = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      var cset = function (k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+      var key = 'syfas-like:' + s;
+      var st = { liked: cget(key) === '1', count: null, busy: false };
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'meta-like card-like';
+      b.innerHTML = '<span class="like-heart" aria-hidden="true">♥</span><span class="meta-like-label">좋아요</span><span class="like-count"></span>';
+      meta.appendChild(b);
+      var draw = function () {
+        b.classList.toggle('liked', st.liked);
+        b.setAttribute('aria-pressed', String(st.liked));
+        b.setAttribute('aria-label', st.liked ? '좋아요 취소' : '좋아요');
+        b.querySelector('.like-count').textContent = st.count === null ? '' : st.count.toLocaleString('ko-KR');
+      };
+      b.addEventListener('click', function () {
+        if (st.busy) return;
+        st.liked = !st.liked;
+        cset(key, st.liked ? '1' : null);
+        if (st.count !== null) st.count = Math.max(0, st.count + (st.liked ? 1 : -1));
+        b.classList.remove('pop'); void b.offsetWidth; if (st.liked) b.classList.add('pop');
+        draw();
+        st.busy = true;
+        var o = { method: 'POST', headers: { apikey: LIKES.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: s, p_delta: st.liked ? 1 : -1 }) };
+        if (!/^sb_/.test(LIKES.key)) o.headers.Authorization = 'Bearer ' + LIKES.key;
+        fetch(LIKES.url.replace(/\/$/, '') + '/rest/v1/rpc/like_post', o)
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (n) { if (typeof n === 'number') st.count = n; })
+          .catch(function () {})
+          .then(function () { st.busy = false; draw(); });
+      });
+      draw();
+      (likeCards[s] = likeCards[s] || []).push({ st: st, draw: draw });
+    });
+    var lslugs = Object.keys(likeCards);
+    if (lslugs.length) {
+      var lh = { apikey: LIKES.key };
+      if (!/^sb_/.test(LIKES.key)) lh.Authorization = 'Bearer ' + LIKES.key;
+      fetch(LIKES.url.replace(/\/$/, '') + '/rest/v1/post_stats?select=slug,likes&slug=in.(' + lslugs.map(encodeURIComponent).join(',') + ')', { headers: lh })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (rows) {
+          var got = {};
+          rows.forEach(function (row) { got[row.slug] = row.likes; });
+          lslugs.forEach(function (k) { likeCards[k].forEach(function (c) { if (c.st.count === null) c.st.count = got[k] || 0; c.draw(); }); });
+        })
+        .catch(function () {});
+    }
+  }
+
   // 목록 카드(작가 이야기 · 뉴스레터 · 전시 이야기)에 ♥ 수 · 조회수 표시
   if (LIKES.url && LIKES.key && !article) {
     var cards = {};
     document.querySelectorAll('a.story-card[href], .news-item a.news-detail[href]').forEach(function (a) {
+      if (a.closest('.news-item[id^="exhibit-"]')) return;  // 전시 카드는 위의 ♥ 버튼이 숫자를 보여 줌
       var s = (a.getAttribute('href') || '').split(/[?#]/)[0].replace(/\.html$/, '');
       if (!SLUG_RE.test(s)) return;
       var card = a.classList.contains('story-card') ? a : a.closest('.news-item');

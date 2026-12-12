@@ -457,6 +457,8 @@ img { max-width: 100%; }
 .news-meta .card-stats { margin-left: auto; }
 .story-card-meta .card-stats { display: block; margin-top: 6px; }
 .news-meta { flex-wrap: wrap; row-gap: 4px; }
+.news-meta .card-like { margin: 0 0 0 auto; min-height: 30px; padding: 3px 11px; font-size: 13px; }
+@media (max-width: 640px) { .news-meta .card-like { display: inline-flex; margin: 0 0 0 auto; } }
 
 /* 04 미술관 산책 영상 (art-videos.html) */
 .video-channel { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 0 0 36px; }
