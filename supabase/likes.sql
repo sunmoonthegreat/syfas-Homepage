@@ -26,7 +26,7 @@ set search_path = public
 as $$
 declare n integer;
 begin
-  if p_slug !~ '^(art-story|art-exhibit-story|inherit-newsletter)-[0-9]{1,3}$' then
+  if p_slug !~ '^((art-story|art-exhibit-story|inherit-newsletter|exhibit)-[0-9]{1,3})$' then
     raise exception 'invalid slug';
   end if;
   if p_delta not in (1, -1) then
@@ -49,7 +49,7 @@ set search_path = public
 as $$
 declare r public.post_stats;
 begin
-  if p_slug !~ '^(art-story|art-exhibit-story|inherit-newsletter)-[0-9]{1,3}$' then
+  if p_slug !~ '^((art-story|art-exhibit-story|inherit-newsletter|exhibit)-[0-9]{1,3})$' then
     raise exception 'invalid slug';
   end if;
   insert into public.post_stats (slug, views) values (p_slug, 1)
