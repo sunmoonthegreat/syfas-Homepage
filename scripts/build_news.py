@@ -2,6 +2,8 @@
 
 - 세무뉴스: data/news.json → index.html(NEWS), news.html(NEWS, NEWS-LIST)
 - 정부지원금: data/support.json → index.html(SUPPORT), support.html(SUPPORT, SUPPORT-LIST)
+  "closes": "YYYY-MM-DD" (신청 마지막 날)을 넣으면 그 날이 지난 뒤 '마감' 표시가 자동으로 붙는다.
+  상시 접수 등 마감일이 없는 공고는 생략.
 - 미술품 소식: data/art.json → art.html(ART, ART-LIST)  (홈 화면 칸은 2026-11-29 삭제)
 - 미술품 전시 이야기(월 1회): data/exhibitions.json → art-exhibitions.html(EXHIBIT, EXHIBIT-LIST)
 - 미술품 거래 · 낙찰 정보(월 1회): data/auctions.json → art-market.html(MARKET, MARKET-LIST)
@@ -12,6 +14,7 @@
 
 사용법: python3 scripts/build_news.py
 """
+import datetime
 import html
 import json
 import pathlib
@@ -19,6 +22,21 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 e = html.escape
+# 신청기한이 지났는지는 한국 시간 오늘 날짜로 판단한다 (페이지를 연 날 기준으로는 assets/main.js 가 다시 판단)
+TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date().isoformat()
+
+
+def closed(item):
+    """지원금 항목의 "closes"(신청 마지막 날, YYYY-MM-DD)가 오늘보다 앞이면 마감."""
+    return bool(item.get("closes")) and item["closes"] < TODAY
+
+
+def status_attrs(item):
+    if not item.get("closes"):
+        return "", ""
+    cls = " is-closed" if closed(item) else ""
+    badge = '<span class="news-status">마감</span>' if closed(item) else '<span class="news-status" hidden></span>'
+    return f'{cls}" data-closes="{e(item["closes"])}', badge
 
 FEEDS = [
     {"data": "data/news.json", "marker": "NEWS", "page": "news.html", "anchor": "news", "home": 6},
@@ -52,11 +70,12 @@ def card(item, feed, on_page):
         facts = '\n            <dl class="news-facts">' + "".join(
             f'<div><dt>{k}</dt><dd>{e(v)}</dd></div>' for k, v in rows) + "</dl>"
     id_attr = f' id="{anchor}"' if on_page else ""
+    st_cls, badge = status_attrs(item)
     more = ""
     if item.get("page"):
         more = f'\n            <a class="news-detail" href="{e(item["page"])}">해설 전문 보기 →</a>'
-    return f'''          <article class="news-item"{id_attr}>
-            <div class="news-meta"><span class="news-no">No.{item["no"]}</span><span class="news-cat">{e(item["category"])}</span><time datetime="{e(item["date"])}">{dot(e(item["date"]))}</time></div>
+    return f'''          <article class="news-item{st_cls}"{id_attr}>
+            <div class="news-meta"><span class="news-no">No.{item["no"]}</span>{badge}<span class="news-cat">{e(item["category"])}</span><time datetime="{e(item["date"])}">{dot(e(item["date"]))}</time></div>
             <h3>{title}</h3>
             <p>{e(item["summary"])}</p>{facts}{more}
             <a class="news-source" href="{e(item["url"])}" target="_blank" rel="noopener">출처: {e(item["source"])} →</a>
@@ -68,10 +87,12 @@ def archive(items, feed):
     for i in items:
         key = "deadline" if "deadline" in i else feed.get("extra")
         extra = f'<span class="arc-deadline">{e(i[key])}</span>' if key and i.get(key) else ""
+        st_cls, badge = status_attrs(i)
+        li = f'<li class="{st_cls.lstrip()}">' if st_cls else "<li>"
         rows.append(
-            f'            <li><a href="#{feed["anchor"]}-{i["no"]}"><span class="arc-no">{i["no"]}</span>'
+            f'            {li}<a href="#{feed["anchor"]}-{i["no"]}"><span class="arc-no">{i["no"]}</span>'
             f'<span class="arc-date">{dot(e(i["date"]))}</span><span class="arc-cat">{e(i["category"])}</span>'
-            f'<span class="arc-title">{e(i["title"])}</span>{extra}</a></li>')
+            f'<span class="arc-title">{badge}{e(i["title"])}</span>{extra}</a></li>')
     return "\n".join(rows)
 
 

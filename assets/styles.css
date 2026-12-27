@@ -708,3 +708,12 @@ html { scroll-padding-top: 86px; }
   .art-hero:not(.art-hero-compact) { padding: 80px 0 70px; }
   .art-hero, .inherit-hero, .page-hero { background-position: 75% 50%; }
 }
+
+/* 정부지원금 마감 표시 */
+.news-status { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 3px; background: #fbe9e4; color: #b4472f; white-space: nowrap; }
+.news-status[hidden] { display: none; }
+.is-closed .news-status { background: #e6e6e6; color: #555; }
+.news-item.is-closed { opacity: .62; }
+.news-item.is-closed h3, .archive-list .is-closed .arc-title { text-decoration: line-through; text-decoration-color: rgba(0,0,0,.35); }
+.archive-list .news-status { margin-right: 8px; vertical-align: 1px; }
+.archive-list .is-closed a { opacity: .62; }

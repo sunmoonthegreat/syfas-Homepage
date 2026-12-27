@@ -343,3 +343,23 @@
     }).catch(function () {});
   });
 })();
+
+// 정부지원금: 신청 마지막 날(data-closes)이 지나면 '마감', 7일 이내면 '마감임박 D-n' 표시 (한국 시간 기준)
+(function () {
+  var items = document.querySelectorAll('[data-closes]');
+  if (!items.length) return;
+  var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  var today = Date.parse(kst);
+  Array.prototype.forEach.call(items, function (el) {
+    var end = Date.parse(el.getAttribute('data-closes'));
+    if (isNaN(end)) return;
+    var left = Math.round((end - today) / 86400000);
+    var badge = el.querySelector('.news-status');
+    el.classList.toggle('is-closed', left < 0);
+    el.classList.toggle('is-closing', left >= 0 && left <= 7);
+    if (!badge) return;
+    if (left < 0) { badge.textContent = '마감'; badge.hidden = false; }
+    else if (left <= 7) { badge.textContent = left === 0 ? '오늘 마감' : '마감임박 D-' + left; badge.hidden = false; }
+    else { badge.textContent = ''; badge.hidden = true; }
+  });
+})();
